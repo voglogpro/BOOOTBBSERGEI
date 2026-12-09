@@ -4,7 +4,7 @@ window.SITE_CONFIG = {
   brand: "Шоколадная фабрика",
   price: "12 000 ₽",
   // Номер счётчика Яндекс Метрики: цели phone, whatsapp, vk, lead_form_open, lead.
-  metrikaId: "",
+  metrikaId: "114981973",
   cities: {
     krasnodar: {
       name: "Краснодар",
