@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const { landings, renderLanding } = require('./pages');
 
@@ -16,6 +17,9 @@ const parseIds = value => String(value || '').split(/[\s,;]+/).filter(Boolean);
 // The general chat receives every lead; a city chat receives only that city's leads.
 const leadChatIds = parseIds(process.env.TELEGRAM_CHAT_ID || process.env.LEAD_CHAT_ID);
 
+// Alternative to a bot token: KIRA Konstruktor accepts the lead as a site event and messages the owner itself.
+const kiraUrl = (process.env.KIRA_HOOK_URL || '').replace(/\/+(events)?\/*$/, '');
+const kiraSecret = process.env.KIRA_HOOK_SECRET || '';
 // Contacts and price live in public/site-config.js only; the server reads the same file as the browser.
 const config = (() => {
   const sandbox = { window: {} };
@@ -213,8 +217,8 @@ function rememberLead(ip) {
 const clean = (value, max) => String(value ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
 const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function formatLead(lead) {
-  const rows = [
+function leadRows(lead) {
+  return [
     ['Город', cities[lead.city]?.name],
     ['Канал', channelNames[lead.channel]],
     ['Имя', lead.name],
@@ -227,12 +231,17 @@ function formatLead(lead) {
     ['Комментарий', lead.message],
     ['Telegram', lead.telegram]
   ].filter(([, value]) => value);
+}
+
+function formatLead(lead) {
+  const rows = leadRows(lead);
   return '🍫 <b>Новая заявка с сайта</b>\n\n' +
     rows.map(([label, value]) => `<b>${label}:</b> ${escapeHtml(value)}`).join('\n');
 }
 
 // Site requests need somewhere to go; otherwise the page offers WhatsApp and VK only.
 function leadsConfigured() {
+  if (kiraUrl && kiraSecret) return true;
   return Boolean(botToken) && (leadChatIds.length > 0 || Object.values(cities).some(city => city.chatIds.length > 0));
 }
 
@@ -256,6 +265,25 @@ async function notifyTelegram(lead) {
     }
   }));
   return results.some(Boolean);
+}
+
+// In KIRA: event "lead.new" with variable "text", followed by a message "{{text}}".
+async function notifyKira(lead) {
+  if (!kiraUrl || !kiraSecret) return false;
+  const text = leadRows(lead).map(([label, value]) => `${label}: ${value}`).join('\n');
+  try {
+    const reply = await fetch(`${kiraUrl}/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kiraSecret}`, 'X-Event-Id': crypto.randomUUID() },
+      body: JSON.stringify({ name: 'lead.new', recipient: 'admin', payload: { text } }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!reply.ok) console.error('KIRA rejected the lead:', reply.status, await reply.text());
+    return reply.ok;
+  } catch (error) {
+    console.error('Cannot reach KIRA:', error.message);
+    return false;
+  }
 }
 
 async function handleLead(request, response) {
@@ -301,7 +329,7 @@ async function handleLead(request, response) {
   }
   console.log('New lead:', record.trim());
 
-  const delivered = await notifyTelegram(lead);
+  const delivered = (await Promise.all([notifyKira(lead), notifyTelegram(lead)])).some(Boolean);
   return sendJson(response, 200, { ok: true, delivered });
 }
 
@@ -450,6 +478,6 @@ const server = http.createServer(async (request, response) => {
 
 server.listen(port, '0.0.0.0', () => {
   console.log(`Chocolate fountain site listening on port ${port}`);
-  if (!botToken) console.log('TELEGRAM_BOT_TOKEN не задан: заявки сохраняются только в data/leads.jsonl и в логе.');
+  if (!botToken && !(kiraUrl && kiraSecret)) console.log('TELEGRAM_BOT_TOKEN не задан: заявки сохраняются только в data/leads.jsonl и в логе.');
   logRecentChats();
 });
