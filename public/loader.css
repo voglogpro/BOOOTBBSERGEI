@@ -35,8 +35,8 @@
 @keyframes lf-dip{0%,12%{transform:translateX(0)}38%,52%{transform:translateX(-14px)}78%,100%{transform:translateX(0)}}
 @keyframes lf-coat{0%,40%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 .loader-label{margin:0 0 12px;color:#dcbb9f;font:600 10px Manrope,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
-.site-loader h2{margin:0 0 34px;font:500 clamp(38px,6vw,58px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
-.site-loader h2 em{font-weight:400;font-style:italic;color:#ebc9b1}
+.site-loader .loader-title{margin:0 0 34px;font:500 clamp(38px,6vw,58px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.site-loader .loader-title em{font-weight:400;font-style:italic;color:#ebc9b1}
 .loader-progress{height:2px;width:100%;background:rgba(255,239,224,.23);overflow:hidden}
 .loader-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#b7845f,#f0c697);transition:width .25s ease}
 .loader-progress-caption{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px;color:#cbb6a6;font:500 11px Manrope,Arial,sans-serif;letter-spacing:.02em;text-align:left}
@@ -44,6 +44,6 @@
 .loader-actions{min-height:38px;display:flex;justify-content:center;gap:18px;margin-top:22px}
 .loader-actions button{border:0;border-bottom:1px solid rgba(240,198,151,.7);padding:6px 0;background:transparent;color:#f0c697;font:600 10px Manrope,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .loader-actions button[hidden]{display:none}
-@media(max-width:700px){.site-loader{padding:28px 25px}.loader-fountain{width:min(190px,50vw);margin-top:16px}.site-loader h2{margin-bottom:30px}}
-@media(max-height:650px){.loader-fountain{width:120px;margin:8px auto 0}.site-loader h2{font-size:40px;margin-bottom:22px}}
+@media(max-width:700px){.site-loader{padding:28px 25px}.loader-fountain{width:min(190px,50vw);margin-top:16px}.site-loader .loader-title{margin-bottom:30px}}
+@media(max-height:650px){.loader-fountain{width:120px;margin:8px auto 0}.site-loader .loader-title{font-size:40px;margin-bottom:22px}}
 @media(prefers-reduced-motion:reduce){.lf-flow path,.lf-ripple,.lf-bubble,.lf-berry,.lf-berry-dip{animation:none}.site-loader,.loader-progress>span{transition:none}}

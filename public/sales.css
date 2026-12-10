@@ -451,3 +451,9 @@ body.is-loading .scene-next{opacity:0}
 .lead-form.is-vk-step .send-channels,.lead-form.is-vk-step .send-hint{display:none}
 /* The offer screen needs no "next" cue: the booking button is right there. */
 body[data-scene=details] .scene-next{display:none}
+
+/* Ссылки на страницы по поводам и городам: нужны посетителям и поисковикам. */
+.seo-links{display:flex;gap:14px;pointer-events:auto}
+.seo-links a,.offer-links a{color:inherit}
+.offer-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+@media(max-width:1200px){.seo-links{display:none}}

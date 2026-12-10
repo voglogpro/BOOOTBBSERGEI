@@ -3,6 +3,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const { landings, renderLanding } = require('./pages');
 
 const publicDir = path.join(__dirname, 'public');
 const dataDir = path.join(__dirname, 'data');
@@ -13,11 +16,18 @@ const parseIds = value => String(value || '').split(/[\s,;]+/).filter(Boolean);
 // The general chat receives every lead; a city chat receives only that city's leads.
 const leadChatIds = parseIds(process.env.TELEGRAM_CHAT_ID || process.env.LEAD_CHAT_ID);
 
+// Contacts and price live in public/site-config.js only; the server reads the same file as the browser.
+const config = (() => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(publicDir, 'site-config.js'), 'utf8'), sandbox);
+  return sandbox.window.SITE_CONFIG;
+})();
 // Each city has its own address for ads: /krasnodar, /rostov.
-const cities = {
-  krasnodar: { name: 'Краснодар', in: 'в Краснодаре', phone: '+79181123433', chatIds: parseIds(process.env.TELEGRAM_CHAT_ID_KRASNODAR) },
-  rostov: { name: 'Ростов-на-Дону', in: 'в Ростове-на-Дону', phone: '+79613237733', chatIds: parseIds(process.env.TELEGRAM_CHAT_ID_ROSTOV) }
-};
+const cities = Object.fromEntries(Object.entries(config.cities).map(([key, city]) =>
+  [key, { ...city, chatIds: parseIds(process.env['TELEGRAM_CHAT_ID_' + key.toUpperCase()]) }]));
+// The public address used in canonical links, so a technical hosting domain never competes with it.
+const publicUrl = (process.env.SITE_URL || 'https://chocolatefountain.online').replace(/\/+$/, '');
+const publicHost = new URL(publicUrl).host;
 const cityAliases = { 'краснодар': 'krasnodar', krd: 'krasnodar', 'ростов': 'rostov', 'ростов-на-дону': 'rostov', rnd: 'rostov', 'rostov-na-donu': 'rostov' };
 const channelNames = { site: 'заявка на сайте', whatsapp: 'клиент пишет в WhatsApp', vk: 'клиент пишет ВКонтакте' };
 const mimeTypes = {
@@ -39,49 +49,97 @@ const mimeTypes = {
 
 const escapeAttr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+const requestHost = request => String(request.headers['x-forwarded-host'] || request.headers.host || 'localhost').split(',')[0].trim().toLowerCase();
+
 function siteUrl(request) {
-  const host = String(request.headers['x-forwarded-host'] || request.headers.host || 'localhost').split(',')[0].trim();
-  // The hosting proxy may forward "http" even when visitors use HTTPS.
-  const local = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(host);
-  const proto = local ? 'http' : 'https';
-  return `${proto}://${host}`;
+  const host = requestHost(request);
+  return /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host) ? `http://${host}` : publicUrl;
 }
 
-// The page is one file; the head is filled in for the city so ads and link previews name the right city.
+// Sends text compressed when the browser accepts it.
+function sendBody(request, response, status, type, body, method, cache = 'no-cache') {
+  let data = Buffer.from(body);
+  const headers = { 'Content-Type': type, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding' };
+  if (/\bgzip\b/.test(request.headers['accept-encoding'] || '')) {
+    data = zlib.gzipSync(data);
+    headers['Content-Encoding'] = 'gzip';
+  }
+  headers['Content-Length'] = data.length;
+  response.writeHead(status, headers);
+  response.end(method === 'HEAD' ? undefined : data);
+}
+
+// Writes the city's texts into elements marked with data-* so search engines see the right city without scripts.
+function fillText(html, attribute, value) {
+  const pattern = new RegExp(`(<(\\w+)[^<>]*\\sdata-${attribute}(?=[\\s>])[^<>]*>)[^<]*(</\\2>)`, 'g');
+  return html.replace(pattern, (match, open, tag, close) => open + escapeHtml(value) + close);
+}
+
+function fillCity(html, city) {
+  const both = Object.values(cities);
+  const texts = {
+    price: config.price,
+    'h1-city': city ? city.in : '',
+    'city-name': city ? city.name : both.map(item => item.name).join(' и '),
+    'city-prep': city ? city.prep : both.map(item => item.prep.replace(/^по /, '')).map(name => 'по ' + name).join(' и '),
+    'city-gen': city ? city.gen : 'города',
+    'city-in': city ? city.in : both.map(item => item.in).join(' и '),
+    owner: city ? city.owner : 'мастер',
+    'owner-dative': city ? city.ownerDative : 'мастеру',
+    'owner-instrumental': city ? city.ownerInstrumental : 'мастером',
+    'owner-full': city ? city.ownerFull : '',
+    'phone-text': city ? city.phoneText : 'Позвонить'
+  };
+  for (const [attribute, value] of Object.entries(texts)) html = fillText(html, attribute, value);
+  return html.replaceAll('href="tel:%PHONE%"', city ? `href="tel:${escapeAttr(city.phone)}"` : 'href="#booking"');
+}
+
+// The page is one file; the head and city texts are filled in so ads and search results name the right city.
 async function sendPage(request, response, method, cityKey) {
   const city = cities[cityKey];
   const base = siteUrl(request);
   const pageUrl = base + (city ? '/' + cityKey : '/');
+  const where = city ? city.in : 'в Краснодаре и Ростове-на-Дону';
+  const title = city
+    ? `Аренда шоколадного фонтана ${city.in} — ${config.price} | ${config.brand}`
+    : `Аренда шоколадного фонтана — Краснодар и Ростов-на-Дону | ${config.brand}`;
   const business = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: 'Шоколадная фабрика',
-    description: 'Выездной шоколадный фонтан с мастером и фруктами на свадьбы, дни рождения и корпоративы.',
+    '@id': `${base}/#business`,
+    name: config.brand,
+    description: 'Выездной шоколадный фонтан с мастером на свадьбы, дни рождения и корпоративы.',
     url: pageUrl,
     image: base + '/assets/og-image.jpg',
-    priceRange: 'от 12 000 ₽',
+    priceRange: `от ${config.price}`,
     areaServed: city ? city.name : Object.values(cities).map(item => item.name),
-    makesOffer: { '@type': 'Offer', name: 'Пакет «Всё включено»', price: '12000', priceCurrency: 'RUB' }
+    telephone: city ? city.phone : Object.values(cities).map(item => item.phone),
+    sameAs: (city ? [city] : Object.values(cities)).map(item => item.vk).filter(Boolean),
+    makesOffer: { '@type': 'Offer', name: 'Пакет «Всё включено»', price: String(config.price).replace(/\D/g, ''), priceCurrency: 'RUB' }
   };
-  if (city) {
-    business.telephone = city.phone;
-    business.address = { '@type': 'PostalAddress', addressLocality: city.name, addressCountry: 'RU' };
-  }
+  if (city) business.address = { '@type': 'PostalAddress', addressLocality: city.name, addressCountry: 'RU' };
+
+  const links = [
+    ...Object.entries(landings).map(([key, item]) => `<a href="/${key}">${item.link}</a>`),
+    ...Object.entries(cities).map(([key, item]) => `<a href="/${key}">${item.name}</a>`)
+  ].join('');
   let html = await fs.promises.readFile(path.join(publicDir, 'index.html'), 'utf8');
   html = html
-    .replaceAll('%CITY_IN%', city ? city.in : 'в Краснодаре и Ростове-на-Дону')
+    .replaceAll('%TITLE%', escapeAttr(title))
+    .replaceAll('%CITY_IN%', where)
+    .replaceAll('%PRICE%', config.price)
     .replaceAll('%PAGE_URL%', escapeAttr(pageUrl))
     .replaceAll('%SITE_URL%', escapeAttr(base))
+    .replaceAll('%SEO_LINKS%', links)
     .replace('%LD_JSON%', JSON.stringify(business).replace(/</g, '\\u003c'))
     .replace('<html lang="ru">', `<html lang="ru" data-city="${city ? cityKey : ''}" data-leads="${leadsConfigured() ? 'on' : 'off'}">`);
-  const data = Buffer.from(html);
-  response.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Content-Length': data.length,
-    'Cache-Control': 'no-cache',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  response.end(method === 'HEAD' ? undefined : data);
+  sendBody(request, response, 200, 'text/html; charset=utf-8', fillCity(html, city), method);
+}
+
+function sendNotFound(request, response, method) {
+  const links = Object.entries(cities).map(([key, city]) => `<p><a href="/${key}">Шоколадный фонтан ${city.in}</a></p>`).join('');
+  sendBody(request, response, 404, 'text/html; charset=utf-8',
+    `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — ${config.brand}</title><body style="font-family:sans-serif;padding:32px"><h1>Такой страницы нет</h1>${links}<p><a href="/">На главную</a></p>`, method);
 }
 
 function redirect(response, location) {
@@ -91,7 +149,7 @@ function redirect(response, location) {
 
 function sendSitemap(request, response, method) {
   const base = siteUrl(request);
-  const urls = ['/', ...Object.keys(cities).map(key => '/' + key)];
+  const urls = ['/', ...Object.keys(cities).map(key => '/' + key), ...Object.keys(landings).map(key => '/' + key)];
   const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(url => `  <url><loc>${escapeAttr(base + url)}</loc></url>`).join('\n') + '\n</urlset>\n';
   response.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
@@ -293,6 +351,7 @@ const server = http.createServer(async (request, response) => {
     return sendText(response, 400, 'Bad Request', method);
   }
 
+  if (requestHost(request) === 'www.' + publicHost) return redirect(response, publicUrl + request.url);
   if (pathname === '/health') return sendText(response, 200, 'ok', method);
   if (pathname === '/sitemap.xml') return sendSitemap(request, response, method);
   if (pathname === '/robots.txt') {
@@ -304,7 +363,12 @@ const server = http.createServer(async (request, response) => {
     console.error('Cannot render the page:', error);
     if (!response.headersSent) sendText(response, 500, 'Internal Server Error', method);
   });
-  if (pathname === '/' || pathname === '/index.html') return page('');
+  if (pathname === '/index.html') return redirect(response, '/' + query);
+  if (pathname === '/') return page('');
+  if (landings[slug]) {
+    if (pathname !== '/' + slug) return redirect(response, '/' + slug + query);
+    return sendBody(request, response, 200, 'text/html; charset=utf-8', renderLanding({ slug, config, base: siteUrl(request) }), method);
+  }
   if (cities[slug] || cityAliases[slug]) {
     const key = cities[slug] ? slug : cityAliases[slug];
     // One canonical address per city; relative asset paths rely on no trailing slash.
@@ -315,7 +379,7 @@ const server = http.createServer(async (request, response) => {
     return sendText(response, 400, 'Bad Request', method);
   }
 
-  const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const relativePath = pathname.slice(1);
   const filePath = path.resolve(publicDir, relativePath);
   if (!filePath.startsWith(publicDir + path.sep)) {
     return sendText(response, 403, 'Forbidden', method);
@@ -324,19 +388,27 @@ const server = http.createServer(async (request, response) => {
   let stats;
   try {
     stats = await fs.promises.stat(filePath);
-    if (!stats.isFile()) return sendText(response, 404, 'Not Found', method);
+    if (!stats.isFile()) return sendNotFound(request, response, method);
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
-      return sendText(response, 404, 'Not Found', method);
+      return sendNotFound(request, response, method);
     }
     console.error('Cannot read file:', error);
     return sendText(response, 500, 'Internal Server Error', method);
   }
 
+  // Versioned files (?v=) never change under the same address; media changes rarely.
+  const cache = /\.(?:css|js)$/.test(relativePath)
+    ? (/[?&]v=/.test(request.url) ? 'public, max-age=31536000, immutable' : 'no-cache')
+    : /\.html$/.test(relativePath) ? 'no-cache' : 'public, max-age=604800';
+  if (/\.(?:css|js|svg)$/.test(relativePath) && !request.headers.range) {
+    return sendBody(request, response, 200, mimeTypes[path.extname(filePath).toLowerCase()], await fs.promises.readFile(filePath), method, cache);
+  }
+
   const headers = {
     'Content-Type': mimeTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     'Accept-Ranges': 'bytes',
-    'Cache-Control': /\.(?:html|css|js)$/.test(relativePath) ? 'no-cache' : 'public, max-age=3600',
+    'Cache-Control': cache,
     'X-Content-Type-Options': 'nosniff'
   };
 

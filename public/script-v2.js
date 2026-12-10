@@ -90,6 +90,7 @@
     setAll('[data-city-prep]', city.prep);
     setAll('[data-city-gen]', city.gen);
     setAll('[data-city-in]', city.in);
+    setAll('[data-h1-city]', city.in);
     setAll('[data-owner]', city.owner);
     setAll('[data-owner-dative]', city.ownerDative);
     setAll('[data-owner-instrumental]', city.ownerInstrumental);
@@ -104,7 +105,7 @@
     document.querySelectorAll('[data-channel="whatsapp"]').forEach(button => { button.hidden = !whatsappNumber; });
     document.querySelectorAll('[data-channel="vk"]').forEach(button => { button.hidden = !vkHref; });
     document.querySelectorAll('[data-city-option]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cityOption === key)));
-    document.title = `${config.brand || 'Шоколадная фабрика'} — шоколадный фонтан на праздник ${city.in}`;
+    document.title = `Аренда шоколадного фонтана ${city.in} — ${config.price} | ${config.brand || 'Шоколадная фабрика'}`;
     renderClients(city.clients || []);
     document.dispatchEvent(new Event('citychange'));
     if (remember) storage.set(key);
@@ -144,14 +145,8 @@
   document.querySelectorAll('[data-open-city]').forEach(button => button.addEventListener('click', openCityDialog));
 
   if (!cityKey && cities[storage.get()]) cityKey = storage.get();
-  // Fill the page with the first city until the visitor chooses, so nothing reads empty behind the chooser.
+  // Without a choice the page keeps the neutral two-city texts the server wrote, so "/" never duplicates one city.
   if (cityKey) applyCity(cityKey, { remember: Boolean(cities[pathCity]) });
-  else if (cityKeys.length) {
-    applyCity(cityKeys[0], { remember: false, updateUrl: false });
-    cityKey = '';
-    document.querySelectorAll('[data-city-option]').forEach(button => button.setAttribute('aria-pressed', 'false'));
-  }
-
   if (config.metrikaId) {
     const id = Number(config.metrikaId);
     window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };

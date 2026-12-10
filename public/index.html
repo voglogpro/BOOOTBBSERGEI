@@ -4,19 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1a0f0b" />
-    <title>Шоколадная фабрика — шоколадный фонтан на праздник %CITY_IN%</title>
-    <meta name="description" content="Шоколадная фабрика: выездной шоколадный фонтан с мастером %CITY_IN%. 5 ярусов, 3,5 кг бельгийского шоколада Barry Callebaut, бананы, маршмеллоу и обслуживание. Пакет «Всё включено» — 12 000 ₽." />
+    <title>%TITLE%</title>
+    <meta name="description" content="Шоколадный фонтан на свадьбу, корпоратив и детский праздник %CITY_IN%. Мастер, бельгийский шоколад, бананы, маршмеллоу. Всё включено — %PRICE%." />
     <link rel="canonical" href="%PAGE_URL%" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:url" content="%PAGE_URL%" />
     <meta property="og:site_name" content="Шоколадная фабрика" />
-    <meta property="og:title" content="Шоколадная фабрика — шоколадный фонтан %CITY_IN%" />
+    <meta property="og:title" content="%TITLE%" />
     <meta property="og:description" content="Привезём, установим и обслужим. Бельгийский шоколад Barry Callebaut, бананы, маршмеллоу и мастер у фонтана. Пакет «Всё включено» — 12 000 ₽." />
     <meta property="og:image" content="%SITE_URL%/assets/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="preload" as="image" href="storyboard/01-real-fountain-v2.webp" />
     <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-normal-cyrillic.woff2" crossorigin />
@@ -25,8 +26,8 @@
     <link rel="stylesheet" href="styles.css?v=8" />
     <link rel="stylesheet" href="premium.css?v=8" />
     <link rel="stylesheet" href="offer.css?v=8" />
-    <link rel="stylesheet" href="loader.css?v=8" />
-    <link rel="stylesheet" href="sales.css?v=11" />
+    <link rel="stylesheet" href="loader.css?v=9" />
+    <link rel="stylesheet" href="sales.css?v=12" />
     <link rel="stylesheet" href="slides.css?v=1" />
     <link rel="stylesheet" href="gallery.css?v=1" />
     <link rel="stylesheet" href="polish.css?v=1" />
@@ -34,7 +35,7 @@
     <script src="telegram-init.js?v=2"></script>
     <script defer src="site-config.js?v=10"></script>
     <script defer src="preloader.js?v=9"></script>
-    <script defer src="script-v2.js?v=12"></script>
+    <script defer src="script-v2.js?v=14"></script>
   </head>
   <body class="is-loading">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -82,7 +83,7 @@
 <path class="lf-leaf" d="M17-1l7-6-3 6 6 1-6 3 3 5-7-4Z"/></g></g>
         </svg>
         <p class="loader-label">Растапливаем шоколад</p>
-        <h2>Праздник начинается<br /><em>с шоколада.</em></h2>
+        <p class="loader-title">Праздник начинается<br /><em>с шоколада.</em></p>
         <div class="loader-progress" role="progressbar" aria-label="Загрузка сайта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loader-progress-fill"></span></div>
       </div>
     </div>
@@ -100,7 +101,7 @@
         <a href="#booking" data-go="4">Как заказать</a>
       </nav>
       <button class="city-switch" type="button" data-open-city aria-label="Сменить город"><svg aria-hidden="true"><use href="#i-route" /></svg><span data-city-name>Выберите город</span><svg class="city-chevron" aria-hidden="true"><use href="#i-chevron" /></svg></button>
-      <a class="header-phone" data-phone data-goal="phone" href="tel:+79613237733"><svg aria-hidden="true"><use href="#i-phone" /></svg><span data-phone-text>8 961 323-77-33</span></a>
+      <a class="header-phone" data-phone data-goal="phone" href="tel:%PHONE%"><svg aria-hidden="true"><use href="#i-phone" /></svg><span data-phone-text>8 961 323-77-33</span></a>
       <button class="header-cta" type="button" data-open-contact>Договориться <svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
     </header>
 
@@ -112,7 +113,7 @@
         <div class="scene-shade intro-shade"></div>
         <div class="scene-content intro-content">
           <p class="eyebrow"><span class="eyebrow-line"></span> Выездной фуршет · <span data-city-name>Краснодар</span></p>
-          <h1>Шоколадный фонтан&nbsp;—<br /><em>звезда вашего праздника.</em></h1>
+          <h1>Шоколадный фонтан <span data-h1-city>в Краснодаре</span>&nbsp;—<br /><em>звезда вашего праздника.</em></h1>
           <p class="lead">Привезём, установим и обслужим. Бельгийский шоколад Barry Callebaut, бананы, маршмеллоу и мастер у фонтана — а вы просто наслаждаетесь праздником вместе с гостями.</p>
           <div class="hero-price">
             <strong data-price>12 000 ₽</strong>
@@ -137,7 +138,7 @@
         <div class="scene-shade experience-shade"></div>
         <div class="scene-content experience-content">
           <p class="eyebrow"><span class="eyebrow-line"></span> Вкус, ради которого возвращаются</p>
-          <h2>Гости не отходят<br /><em>от фонтана.</em></h2>
+          <h2>Гости не отходят<br /><em>от шоколадного фонтана.</em></h2>
           <p class="section-lead">Тёплый шоколад струится по пяти ярусам, а рядом ждут бананы и маршмеллоу. Фонтан быстро становится любимым местом гостей.</p>
           <div class="treats">
             <p class="treats-title">Привозим за наш счёт</p>
@@ -214,7 +215,7 @@
               <li><span>03</span><div><b>Отправьте во ВКонтакте или WhatsApp</b><span data-owner>Анастасия</span> ответит и обсудит с вами все детали</div></li>
             </ol>
             <div class="booking-direct">
-              <a class="direct-link" data-phone data-goal="phone" href="tel:+79613237733"><svg aria-hidden="true"><use href="#i-phone" /></svg><span><small>Позвонить</small><b data-phone-text>8 961 323-77-33</b></span></a>
+              <a class="direct-link" data-phone data-goal="phone" href="tel:%PHONE%"><svg aria-hidden="true"><use href="#i-phone" /></svg><span><small>Позвонить</small><b data-phone-text>8 961 323-77-33</b></span></a>
               <a class="direct-link" data-whatsapp data-goal="whatsapp" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp" /></svg><span><small>Написать</small><b>WhatsApp</b></span></a>
               <a class="direct-link" data-vk data-goal="vk" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-vk" /></svg><span><small>Написать</small><b>ВКонтакте</b></span></a>
             </div>
@@ -236,7 +237,7 @@
           <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Выезд <span data-city-prep>по Краснодару</span> бесплатно</span></li>
           <li><svg aria-hidden="true"><use href="#i-check" /></svg>10 лет опыта с шоколадными фонтанами</li>
         </ul>
-        <a class="contact-call" data-phone data-goal="phone" href="tel:+79613237733"><span>Или позвоните <span data-owner-dative>Анастасии</span></span><strong data-phone-text>8 961 323-77-33</strong></a>
+        <a class="contact-call" data-phone data-goal="phone" href="tel:%PHONE%"><span>Или позвоните <span data-owner-dative>Анастасии</span></span><strong data-phone-text>8 961 323-77-33</strong></a>
         <p class="contact-owner" data-owner-full>Остапенко Анастасия Олеговна</p>
       </div>
       <div data-lead-form-slot></div>
@@ -273,9 +274,10 @@
             <li>Свадьбы</li><li>Дни рождения</li><li>Корпоративы</li><li>Детские праздники</li><li>Юбилеи</li><li>Выпускные</li><li>Гендер-пати</li><li>Девичники</li><li>8 Марта</li><li>Предложение руки и сердца</li><li>Тематические вечеринки</li><li>Фуршеты</li>
           </ul>
         </div>
+        <div class="offer-section"><h3>Подробнее</h3><nav class="offer-links" aria-label="Страницы по поводам и городам">%SEO_LINKS%</nav></div>
         <div class="offer-actions">
           <button class="offer-call" type="button" data-open-contact>Договориться <svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
-          <a class="offer-phone" data-phone data-goal="phone" href="tel:+79613237733"><svg aria-hidden="true"><use href="#i-phone" /></svg><span data-phone-text>8 961 323-77-33</span></a>
+          <a class="offer-phone" data-phone data-goal="phone" href="tel:%PHONE%"><svg aria-hidden="true"><use href="#i-phone" /></svg><span data-phone-text>8 961 323-77-33</span></a>
         </div>
       </div>
     </dialog>
@@ -296,13 +298,13 @@
     </dialog>
 
     <nav class="mobile-bar" aria-label="Быстрая связь">
-      <a class="mobile-bar-call" data-phone data-goal="phone" href="tel:+79613237733" aria-label="Позвонить"><svg aria-hidden="true"><use href="#i-phone" /></svg><span>Позвонить</span></a>
+      <a class="mobile-bar-call" data-phone data-goal="phone" href="tel:%PHONE%" aria-label="Позвонить"><svg aria-hidden="true"><use href="#i-phone" /></svg><span>Позвонить</span></a>
       <a class="mobile-bar-chat" data-whatsapp data-goal="whatsapp" href="#" target="_blank" rel="noopener" hidden aria-label="Написать в WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
       <button class="mobile-bar-book" type="button" data-open-contact><svg aria-hidden="true"><use href="#i-chat" /></svg>Узнать дату</button>
     </nav>
 
     <button class="scene-next" type="button" data-next><span>Далее</span><b id="scene-next-label">Впечатления</b><svg aria-hidden="true"><use href="#i-down" /></svg></button>
-    <div class="site-footer"><span>Шоколадная фабрика · <span data-city-name>Краснодар</span></span><span>© <span id="year"></span></span></div>
+    <div class="site-footer"><span>Шоколадная фабрика · <span data-city-name>Краснодар</span></span><nav class="seo-links" aria-label="Шоколадный фонтан по поводам и городам">%SEO_LINKS%</nav><span>© <span id="year"></span></span></div>
     <div class="scene-rail" aria-hidden="true"><span class="rail-current" id="current-index">01</span><span class="rail-line"><span id="rail-progress"></span></span><span id="rail-total">05</span></div>
     <div class="scene-dots" aria-label="Выбор экрана"><button type="button" data-go="0" class="is-current" aria-label="Главная"></button><button type="button" data-go="1" aria-label="Впечатления"></button><button type="button" data-go="2" aria-label="Пакет и цена"></button><button type="button" data-go="3" aria-label="Наши праздники"></button><button type="button" data-go="4" aria-label="Как заказать"></button></div>
 
@@ -367,7 +369,7 @@
           <span class="lead-success-icon"><svg aria-hidden="true"><use href="#i-check" /></svg></span>
           <p class="form-title">Заявка отправлена!</p>
           <p class="lead-success-text"></p>
-          <a class="button button-dark" data-phone data-goal="phone" href="tel:+79613237733">Позвонить сейчас <svg aria-hidden="true"><use href="#i-phone" /></svg></a>
+          <a class="button button-dark" data-phone data-goal="phone" href="tel:%PHONE%">Позвонить сейчас <svg aria-hidden="true"><use href="#i-phone" /></svg></a>
         </div>
       </form>
     </template>

@@ -1,0 +1,27 @@
+:root { --bg: #1a0f0b; --card: #281813; --text: #f6ecdf; --muted: #cdb9a5; --gold: #d9ad80; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Manrope, system-ui, sans-serif; }
+a { color: var(--gold); }
+header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+.brand, h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; }
+.brand { font-size: 24px; font-style: italic; text-decoration: none; color: var(--text); }
+h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 0 0 16px; }
+h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 48px 0 12px; }
+h3 { font-size: 19px; margin: 20px 0 4px; }
+.crumbs { font-size: 14px; color: var(--muted); margin: 8px 0 20px; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
+.hero img { width: 100%; height: auto; max-height: 520px; object-fit: cover; border-radius: 16px; }
+.lead { color: var(--muted); font-size: 19px; }
+.price strong { font-size: 34px; color: var(--gold); margin-right: 8px; }
+.btn { display: inline-block; padding: 12px 20px; border: 1px solid var(--gold); border-radius: 8px; text-decoration: none; text-align: center; }
+.btn-main { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; }
+.cities { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.city-card { display: flex; flex-direction: column; gap: 10px; background: var(--card); border-radius: 16px; padding: 20px; }
+.city-card h3, .city-card p { margin: 0; }
+.more { font-size: 15px; }
+footer { margin-top: 56px; padding-bottom: 40px; color: var(--muted); }
+footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .hero img { max-height: 380px; } }
+@media (max-width: 480px) { .brand { font-size: 20px; white-space: nowrap; } header .btn { white-space: nowrap; padding: 10px 14px; font-size: 15px; } }
